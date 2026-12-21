@@ -1,0 +1,24 @@
+{
+  "name": "express-web-server",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "dev" : "nodemon ./dist/app/server.js",
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "module",
+  "devDependencies": {
+    "@types/express": "^5.0.6",
+    "typescript": "^7.1.2"
+  },
+  "dependencies": {
+    "-": "^0.0.1-security.1",
+    "D": "^1.0.0",
+    "express": "^5.3.0",
+    "nodemon": "^3.1.14"
+  }
+}
