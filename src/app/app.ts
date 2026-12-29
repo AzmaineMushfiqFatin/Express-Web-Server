@@ -24,9 +24,6 @@ router.get("/todos", (req : Request, res : Response) => {
   console.log(data)
 });
 
-
-
-
 app.get('/', (req : Request, res : Response) => {
   const data = fs.readFileSync(filepath, {encoding: "utf-8"})
   console.log(data)
