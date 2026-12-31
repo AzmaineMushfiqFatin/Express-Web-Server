@@ -2,28 +2,18 @@ import express, {} from "express";
 import path from "path";
 import fs from "fs";
 import { client } from "../config/mongodb.js";
+import { ObjectId } from "mongodb";
 const app = express();
-const filepath = path.join(process.cwd(), "src", "app", "db", "todo.json");
 export const todosRouter = express.Router();
 app.use(express.json());
 app.use("/todos", todosRouter);
+// Getting all the data posted from the database 
 todosRouter.get("/", async (req, res) => {
     const db = await client.db("todosDB");
     const collection = await db.collection("todos");
     const cursor = collection.find({});
     const todos = await cursor.toArray();
     res.json(todos);
-});
-// Getting all the data posted from the database 
-todosRouter.get("/:title", (req, res) => {
-    const { title } = req.params;
-    const data = JSON.parse(fs.readFileSync(filepath, { encoding: "utf-8" }));
-    const todo = data.find((t) => t.title === title);
-    res.json({
-        message: "From get todos title",
-        data: todo
-    });
-    console.log(todo);
 });
 // Posting all the data from users and storing into the database 
 todosRouter.post('/create-todo', async (req, res) => {
@@ -39,5 +29,34 @@ todosRouter.post('/create-todo', async (req, res) => {
     const cursor = collection.find({});
     const todos = await cursor.toArray();
     res.json(todos);
+});
+// Getting a single todo
+todosRouter.get("/:id", async (req, res) => {
+    const singleId = req.params.id?.toString();
+    const db = await client.db("todosDB");
+    const collection = await db.collection("todos");
+    const singleTodo = await collection.findOne({ _id: new ObjectId(singleId) });
+    res.json(singleTodo);
+});
+// Updating a single todo
+todosRouter.put("/update-todo/:id", async (req, res) => {
+    const singleId = req.params.id?.toString();
+    const { title, description, priority, isCompleted } = req.body;
+    const db = await client.db("todosDB");
+    const collection = await db.collection("todos");
+    const filter = { _id: new ObjectId(singleId) };
+    const updatedTodo = await collection.updateOne(filter, { $set: { title, description, priority, isCompleted } }, { upsert: true });
+    res.json(updatedTodo);
+});
+// Deleting a single todo
+todosRouter.delete("/delete-todo/:id", async (req, res) => {
+    const singleId = req.params.id?.toString();
+    const db = await client.db("todosDB");
+    const collection = await db.collection("todos");
+    const data = await collection.deleteOne({ _id: new ObjectId(singleId) });
+    console.log("Data deleted", data);
+    res.json({
+        message: "Deleted Successfully"
+    });
 });
 //# sourceMappingURL=todosroute.js.map
