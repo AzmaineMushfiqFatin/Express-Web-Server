@@ -4,7 +4,7 @@
   "description": "",
   "main": "index.js",
   "scripts": {
-    "dev" : "nodemon ./dist/app/server.js",
+    "dev": "nodemon ./dist/app/server.js",
     "test": "echo \"Error: no test specified\" && exit 1"
   },
   "keywords": [],
@@ -19,6 +19,7 @@
     "-": "^0.0.1-security.1",
     "D": "^1.0.0",
     "express": "^5.3.0",
+    "mongodb": "^7.10.1",
     "nodemon": "^3.1.14"
   }
 }
