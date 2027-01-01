@@ -30,12 +30,7 @@ todosRouter.get("/", async (req : Request, res : Response, next: NextFunction) =
 }
 );
 
-app.use((error: any, req: Request, res: Response, next: NextFunction) => {
-  if(error){
-    console.log(error)
-      res.status(500).json({message: "Something went wrong, try again", error})
-  }
-})
+
 
 // Posting all the data from users and storing into the database 
 todosRouter.post('/create-todo', async (req: Request, res: Response) => {
@@ -95,3 +90,17 @@ todosRouter.delete("/delete-todo/:id", async (req: Request , res: Response) =>{
     message: "Deleted Successfully"
   })
 })
+
+app.get('/some-route', (req, res) => {
+  // …logic that determines the resource is missing
+  res.status(404).send('Sorry, we cannot find that!');
+});
+
+app.use((error: any, req: Request, res: Response, next: NextFunction) => {
+  if(error){
+    console.log(error)
+      res.status(500).json({message: "Something went wrong, try again", error})
+  }
+})
+
+
