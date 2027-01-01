@@ -1,8 +1,9 @@
-import express, { type Application, type Request, type Response } from "express"
+import express, { request, type Application, type NextFunction, type Request, type Response } from "express"
 import path from "path"
 import fs from "fs"
 import { client } from "../config/mongodb.js";
 import { ObjectId } from "mongodb";
+import { error } from "console";
 
 const app: Application = express()
 
@@ -10,8 +11,11 @@ export const todosRouter = express.Router();
 app.use(express.json())
 app.use("/todos", todosRouter)
 
+
 // Getting all the data posted from the database 
-todosRouter.get("/", async (req : Request, res : Response) => {
+todosRouter.get("/", async (req : Request, res : Response, next: NextFunction) => {
+  try{
+    {
   const db = await client.db("todosDB")
   const collection = await db.collection("todos")
   const cursor = collection.find({})
@@ -19,11 +23,24 @@ todosRouter.get("/", async (req : Request, res : Response) => {
 
   res.json(todos)
   
-});
+}
+  } catch(error){
+     next(error)
+  }
+}
+);
+
+app.use((error: any, req: Request, res: Response, next: NextFunction) => {
+  if(error){
+    console.log(error)
+      res.status(500).json({message: "Something went wrong, try again", error})
+  }
+})
 
 // Posting all the data from users and storing into the database 
 todosRouter.post('/create-todo', async (req: Request, res: Response) => {
-  const {title, description, priority} = req.body
+    try{
+       const {title, description, priority} = req.body
   const db = await client.db("todosDB")
   const collection = await db.collection("todos")
   await collection.insertOne({
@@ -36,6 +53,9 @@ todosRouter.post('/create-todo', async (req: Request, res: Response) => {
   const todos = await cursor.toArray()
 
   res.json(todos)
+    } catch(error){
+      res.status(500).json({message: "Something went wrong, try again"})
+    }
 })
 
 // Getting a single todo

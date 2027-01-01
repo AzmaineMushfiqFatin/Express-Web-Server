@@ -1,34 +1,53 @@
-import express, {} from "express";
+import express, { request } from "express";
 import path from "path";
 import fs from "fs";
 import { client } from "../config/mongodb.js";
 import { ObjectId } from "mongodb";
+import { error } from "console";
 const app = express();
 export const todosRouter = express.Router();
 app.use(express.json());
 app.use("/todos", todosRouter);
 // Getting all the data posted from the database 
-todosRouter.get("/", async (req, res) => {
-    const db = await client.db("todosDB");
-    const collection = await db.collection("todos");
-    const cursor = collection.find({});
-    const todos = await cursor.toArray();
-    res.json(todos);
+todosRouter.get("/", async (req, res, next) => {
+    try {
+        {
+            const db = await client.db("todosDB");
+            const collection = await db.collection("todos");
+            const cursor = collection.find({});
+            const todos = await cursor.toArray();
+            res.json(todos);
+        }
+    }
+    catch (error) {
+        next(error);
+    }
+});
+app.use((error, req, res, next) => {
+    if (error) {
+        console.log(error);
+        res.status(500).json({ message: "Something went wrong, try again", error });
+    }
 });
 // Posting all the data from users and storing into the database 
 todosRouter.post('/create-todo', async (req, res) => {
-    const { title, description, priority } = req.body;
-    const db = await client.db("todosDB");
-    const collection = await db.collection("todos");
-    await collection.insertOne({
-        title: title,
-        description: description,
-        priority: priority,
-        isCompleted: false
-    });
-    const cursor = collection.find({});
-    const todos = await cursor.toArray();
-    res.json(todos);
+    try {
+        const { title, description, priority } = req.body;
+        const db = await client.db("todosDB");
+        const collection = await db.collection("todos");
+        await collection.insertOne({
+            title: title,
+            description: description,
+            priority: priority,
+            isCompleted: false
+        });
+        const cursor = collection.find({});
+        const todos = await cursor.toArray();
+        res.json(todos);
+    }
+    catch (error) {
+        res.status(500).json({ message: "Something went wrong, try again" });
+    }
 });
 // Getting a single todo
 todosRouter.get("/:id", async (req, res) => {

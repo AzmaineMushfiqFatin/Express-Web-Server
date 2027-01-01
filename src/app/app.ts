@@ -6,7 +6,7 @@ import { todosRouter } from './todos/todosroute.js';
 
 const app: Application = express();
 const port = 5000;
-const filepath = path.join(process.cwd(), "src", "app", "db", "todo.json");
+
 
 app.use(express.json())
 
